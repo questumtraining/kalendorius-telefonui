@@ -304,13 +304,51 @@ main [data-edit].found{background-color:#f5eee2;outline:1px solid var(--accent);
  .commands #create{padding:0 8px;font-size:14px}
  .brand{font-size:21px}
 }
-/* Phone tab bar. The section list above still reaches every page. */
-#tabs{display:none}
+/* Phone layout: one list of pages, a date bar that stays on top and everything else near the thumb. */
+#tabs,#kinds,#soon,#again{display:none}
 @media screen and (max-width:720px){
- body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
- #tabs{position:fixed;inset:auto 0 0;z-index:1;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--ink)}
+ html{scroll-padding:60px 0 130px}
+ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+ #tabs{position:fixed;inset:auto 0 0;z-index:3;display:flex;padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--ink)}
  #tabs button{flex:1;min-width:0;min-height:54px;font-size:13px;color:#5f5955;border-top:3px solid transparent}
  #tabs [aria-pressed=true]{color:var(--accent);font-weight:600;border-top-color:currentColor}
  main{touch-action:pan-y pinch-zoom}
+ header{position:absolute;top:0;right:14px;z-index:3;padding:0;height:52px}
+ .brand,.books{display:none}
+ #error{padding-right:52px}
+ .tools{position:sticky;top:-52px;z-index:2;margin:0 -14px 10px;padding:0 14px;gap:0;background:var(--paper);border-bottom:var(--fine)}
+ #section{width:calc(100% - 52px);height:52px;padding:0 24px 0 0;border:0;font-size:21px}
+ .bar{height:48px;margin:0;align-items:center}
+ .bar button[data-step]{width:44px;height:44px;flex:none}
+ .bar #jump{flex:1;width:auto;max-width:none;min-height:44px;font-size:16px}
+ .bar [data-today]{position:static;width:auto;min-height:44px;padding:0 4px;font-size:14px}
+ .commands #create{position:fixed;right:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;min-height:50px;padding:0 18px;font-size:16px;border-radius:25px;box-shadow:0 2px 10px #0004}
+ .justremoved #undo{position:fixed;left:14px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3;min-height:50px;padding:0 16px;background:var(--paper);border:1px solid var(--ink)}
+ .leaf{margin-top:14px}
+ .page:not(.weekend) .schedule{display:grid;grid-template-columns:1fr 1fr}
+ .page .leavesOfDay .hour:not(.spacer){display:grid;grid-template-columns:1fr 1fr}
+ .page .schedule .slot{min-height:44px}
+ .page .schedule .half{justify-content:flex-start}
+ .page .schedule .half time{font-size:13px}
+ .schedule .booked,.schedule .slot:not(.half):has(+.booked),.schedule .booked+.half{grid-column:1/-1}
  dialog{max-height:92dvh;overflow:auto}
+ /* The keyboard covers the lower half, so forms open at the top and stay short. */
+ dialog:has(#editor){width:100%;max-width:none;max-height:100dvh;margin:0 auto auto;padding:10px 14px 14px;border-width:0 0 1px}
+ #editor h2{font-size:20px}
+ #editor label{margin-top:12px}
+ #editor.entry #category{display:none}
+ #editor.entry #prompt{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #editor.entry [name=title]{height:76px}
+ #editor.entry #kinds{display:grid;grid-template-columns:repeat(5,1fr);margin-top:6px;border:1px solid var(--accent)}
+ #kinds button{min-width:0;min-height:44px;font-size:13px}
+ #kinds [aria-pressed=true]{background:var(--accent);color:white}
+ #editor.entry #dates{display:flex}
+ #editor.entry #dates[hidden]{display:none}
+ #editor.entry #dates label{margin-top:10px}
+ #editor.entry #soon{display:flex;gap:18px}
+ #soon button{min-height:44px;font-size:14px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+ #soon [aria-pressed=true]{color:inherit;font-weight:600;text-decoration:none}
+ #editor>.pair:last-child{margin-top:12px;align-items:center}
+ #again:not([hidden]){display:block;min-height:44px;font-size:14px;text-align:left;text-decoration:underline;text-underline-offset:4px}
 }
+@media screen and (max-width:350px){#kinds button{font-size:11.5px}}

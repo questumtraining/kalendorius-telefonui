@@ -53,8 +53,10 @@
  <form id="editor">
   <div class="pair"><h2 id="heading">Naujas įrašas</h2><button type="button" class="close" aria-label="Uždaryti">×</button></div>
   <label id="category">Skiltis<select name="type"><option value="event">Dienos planas su laiku</option><option value="priority">Patys svarbiausi darbai</option><option value="task">Kiti dienos darbai</option><option value="note">Pastabos / užrašai</option><option value="leave">Atostogos</option></select></label>
+  <div id="kinds" role="group" aria-label="Skiltis"><button type="button" data-kind="event">Laikas</button><button type="button" data-kind="priority">Svarbus</button><button type="button" data-kind="task">Darbas</button><button type="button" data-kind="note">Pastaba</button><button type="button" data-kind="leave">Atostogos</button></div>
   <label><span id="prompt">Įrašas</span><textarea autofocus name="title" rows="4" maxlength="2000" required></textarea></label>
   <div class="pair" id="dates"><label>Data<input name="day" type="date" min="1900-01-01" max="2199-12-31" required></label><label>Laikas<input name="time" type="time" required></label><label hidden>Iki (imtinai)<input name="until" type="date" max="2199-12-31" disabled required></label></div>
+  <div id="soon" role="group" aria-label="Greita data"><button type="button" data-in="0">Šiandien</button><button type="button" data-in="1">Rytoj</button><button type="button" data-in="7">Po savaitės</button></div>
   <div id="extras"></div>
   <section id="collision" hidden>
    <h3>Kitame lange išsaugota versija</h3>
@@ -62,7 +64,7 @@
    <label class="focusbox"><input type="checkbox" id="replaceRemote" disabled> Palyginau abi versijas ir noriu išsaugoti viršuje esantį atsakymą vietoje šios versijos.</label>
   </section>
   <p role="alert" id="editorError"></p><button id="retry" hidden type="button">Atnaujinti duomenis ir išlaikyti juodraštį</button>
-  <div class="pair"><button type="button" id="remove">Ištrinti</button><button class="ink">Išsaugoti</button></div>
+  <div class="pair"><button type="button" id="remove">Ištrinti</button><button type="button" id="again">Išsaugoti ir dar vieną</button><button class="ink">Išsaugoti</button></div>
  </form>
 </dialog>
 <dialog id="picker" aria-labelledby="pickTitle">

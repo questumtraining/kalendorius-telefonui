@@ -69,8 +69,11 @@ const Books=(()=>{
     return [s.key,isGoal(s.view)||s.view==='year'?'month':s.view]
   }
   function navigation(s,select=false){
+    // The phone list reaches both books at once.
+    if(select)return [['Planai',plans],['Tikslai',goals]].map(([name,pages])=>
+      `<optgroup label="${name}">${Object.entries(pages).map(([v,label])=>option(v,label,s.view)).join('')}</optgroup>`).join('')
     return Object.entries(isGoal(s.view)?goals:plans).map(([v,name])=>
-      select?option(v,name,s.view):`<button data-view="${v}" aria-pressed="${v===s.view}">${name}</button>`).join('')
+      `<button data-view="${v}" aria-pressed="${v===s.view}">${name}</button>`).join('')
   }
   function period(s){
     if(interval(s.view)===12)return s.key.slice(0,4)

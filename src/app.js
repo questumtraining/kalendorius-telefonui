@@ -6,7 +6,7 @@
   const picker=$('#picker')
   const finder=$('#finder'),query=$('#query'),results=$('#results')
   let searchRows=[],matches=[],shown=0
-  let removed=null, initial='', indexed=null, sheet=null
+  let removed=null, initial='', indexed=null, sheet=null, source=null, another=false, notice=0
   // The web edition (web/sync.js) supplies its own store and dialogs. The local app uses the browser's.
   const host=globalThis.PlannerHost
   const disk={getItem:k=>(host||localStorage).getItem(k),setItem:(k,v)=>(host||localStorage).setItem(k,v)}
@@ -140,16 +140,27 @@
     if(!wanted)wanted=+state.key.slice(8)
     go(target(dir),state.view,true)
   }
+  // A new appointment today starts at the next full hour.
+  function nextTime(day){
+    const hour=new Date().getHours()+1
+    return day===today()&&hour>9&&hour<24?Calendar.pad(hour)+':00':'09:00'
+  }
+  function chips(){
+    document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===f.type.value))
+    document.querySelectorAll('[data-in]').forEach(b=>b.setAttribute('aria-pressed',add(today(),+b.dataset.in)===f.day.value))
+  }
   function typeChange(){
     f.time.disabled=f.time.parentElement.hidden=!!sheet||f.type.value!=='event'
     f.until.disabled=f.until.parentElement.hidden=!!sheet||f.type.value!=='leave'
     f.until.min=f.day.value
     f.until.max=validDate(f.day.value)?[add(f.day.value,365),'2199-12-31'].sort()[0]:'2199-12-31'
     if(f.until.value<f.day.value)f.until.value=f.day.value
+    chips()
   }
   f.day.onchange=typeChange
   function edit(e,d){
     if(d.page&&['balance','review'].includes(d.page))e=Books.rows(state,d.page,+d.slot)[0]
+    source=d
     sheet=e?.type==='sheet'?e:d.page?{type:'sheet',day:Calendar.anchor(d.page,state.key),page:d.page,slot:+d.slot,time:'',done:false}:null
     editing=e
     clearComparison()
@@ -173,7 +184,9 @@
     f.type.value=sheet?'note':e?.type||d.new
     f.day.value=e?.day||d.for||state.key
     f.until.value=e?.until||f.day.value
-    f.time.value=e?.time||d.time||'09:00'
+    f.time.value=e?.time||d.time||nextTime(f.day.value)
+    form.className=sheet?'':'entry'
+    $('#again').hidden=!!e||['balance','review'].includes(sheet?.page)
     typeChange()
     initial=draft()
     modal.showModal()
@@ -229,6 +242,15 @@
     }else $('#editorError').textContent=''
   }
   f.type.onchange=typeChange
+  $('#kinds').onclick=ev=>{
+    const kind=ev.target.closest('[data-kind]')?.dataset.kind
+    if(kind){f.type.value=kind;typeChange();f.title.focus()}
+  }
+  $('#soon').onclick=ev=>{
+    const n=ev.target.closest('[data-in]')?.dataset.in
+    if(n!=null){f.day.value=add(today(),+n);typeChange()}
+  }
+  $('#again').onclick=()=>{another=true;form.requestSubmit();another=false}
   const draft=()=>JSON.stringify(Array.from(f,x=>x.type==='checkbox'?x.checked:x.value))
   const leave=()=>draft()===initial?modal.close():ask('Uždaryti neišsaugojus pakeitimų?',()=>modal.close())
   $('.close').onclick=leave
@@ -244,6 +266,10 @@
     if(editing)ask('Ištrinti šį įrašą?',()=>{
       if(!save(items.filter(e=>e.id!==editing.id)))return
       removed={entry:editing,index,key:state.key,view:state.view}
+      // On a phone the undo button stays above the tab bar for a while.
+      document.body.classList.add('justremoved')
+      clearTimeout(notice)
+      notice=setTimeout(()=>document.body.classList.remove('justremoved'),10000)
       modal.close()
       draw()
       $('#undo').focus({preventScroll:true})
@@ -315,6 +341,7 @@
       const saved=$('[data-edit="'+e.id+'"]')||$('[data-day="'+e.day+'"]')
       saved?.focus({preventScroll:true})
       saved?.scrollIntoView({block:'nearest'})
+      if(another)edit(null,sheet?source:{new:e.type,for:e.day})
     }
   }
   // Swipe across the page to turn it, as in the printed book.
@@ -428,7 +455,8 @@
       section.querySelector('button').focus({preventScroll:true})
       section.scrollIntoView({block:'start'})
     }
-    else if(d.view)go(state.key,d.view)
+    // Pressing the open tab again returns to today.
+    else if(d.view)go(d.view===state.view&&b.closest('#tabs')?today():state.key,d.view)
     else if(d.step)step(+d.step)
     else if('today' in d)go(today(),state.view==='year'?'day':state.view)
     else if(d.day)go(d.day,'day')
@@ -478,7 +506,13 @@
     }catch{report('Netinkama kopija. Įrašai nepakeisti.')}
   }
   window.addEventListener('storage',e=>{if(!modal.open && (!e.key||e.key===storage)){removed=null;load();draw()}})
-  setInterval(()=>{if(!modal.open&&today()!==state.today)draw()},30000)
+  // A planner left open overnight on today's page moves on to the new day.
+  function midnight(){
+    if(modal.open||document.hidden||today()===state.today)return
+    state.view==='day'&&state.key===state.today?go(today(),'day',true):draw()
+  }
+  setInterval(midnight,30000)
+  document.addEventListener('visibilitychange',midnight)
   function setColor(color,write=false){
     document.body.dataset.color=color==='gintaras'?'gintaras':'giria'
     document.querySelectorAll('button[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===document.body.dataset.color))
