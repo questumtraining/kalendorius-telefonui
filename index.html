@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalendorius</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalendorius">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="books.css">
+<link rel="stylesheet" href="phone.css">
+<script defer src="src/calendar.js"></script>
+<script defer src="src/views.js"></script>
+<script defer src="src/books.js"></script>
+<script defer src="phone.js"></script>
+<script defer src="src/app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand">DaVinci 365<sup>®</sup></div>
+ <div class="books" role="group" aria-label="Darbo knygos">
+  <button data-book="0"><i></i>Tikslai</button>
+  <button data-book="1"><i></i>Planai</button>
+ </div>
+ <div class="commands">
+  <button id="find" aria-label="Ieškoti visose knygose" title="Ieškoti visose knygose (/)" aria-haspopup="dialog" aria-keyshortcuts="/">
+   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+  </button>
+  <button class="ink" id="create">＋ Įrašas</button>
+ </div>
+</header>
+<p id="error" role="alert" hidden></p>
+<div class="tools">
+<nav aria-label="Rodinys"></nav>
+<select id="section" aria-label="Knygos skiltis"></select>
+<section class="bar" aria-label="Datos pasirinkimas">
+ <button data-step="-1" aria-label="Atgal">‹</button>
+ <button id="jump" aria-haspopup="dialog" title="Pasirinkti datą"><span id="period" aria-live="polite"></span></button>
+ <button data-step="1" aria-label="Pirmyn">›</button>
+ <button data-today>Šiandien</button>
+</section>
+</div>
+<main tabindex="-1" aria-labelledby="period"></main>
+<footer><button id="undo" hidden>Atšaukti ištrynimą</button><span id="status" role="status"></span><button id="original" hidden>Atsisiųsti pirminius duomenis</button><button id="addhome">Įdėti į telefoną</button><button id="backup">Atsisiųsti kopiją</button><button id="restore">Įkelti kopiją</button><input type="file" accept=".json" id="file" hidden></footer>
+<div id="tabs" role="group" aria-label="Greitas pasirinkimas"><button data-view="day">Diena</button><button data-view="week">Savaitė</button><button data-view="month">Mėnuo</button><button data-view="work">Darbai</button><button data-view="goals">Tikslai</button></div>
+<dialog aria-labelledby="heading">
+ <form id="editor">
+  <div class="pair"><h2 id="heading">Naujas įrašas</h2><button type="button" class="close" aria-label="Uždaryti">×</button></div>
+  <label id="category">Skiltis<select name="type"><option value="event">Dienos planas su laiku</option><option value="priority">Patys svarbiausi darbai</option><option value="task">Kiti dienos darbai</option><option value="note">Pastabos / užrašai</option><option value="leave">Atostogos</option></select></label>
+  <label><span id="prompt">Įrašas</span><textarea autofocus name="title" rows="4" maxlength="2000" required></textarea></label>
+  <div class="pair" id="dates"><label>Data<input name="day" type="date" min="1900-01-01" max="2199-12-31" required></label><label>Laikas<input name="time" type="time" required></label><label hidden>Iki (imtinai)<input name="until" type="date" max="2199-12-31" disabled required></label></div>
+  <div id="extras"></div>
+  <section id="collision" hidden>
+   <h3>Kitame lange išsaugota versija</h3>
+   <p id="remoteText"></p>
+   <label class="focusbox"><input type="checkbox" id="replaceRemote" disabled> Palyginau abi versijas ir noriu išsaugoti viršuje esantį atsakymą vietoje šios versijos.</label>
+  </section>
+  <p role="alert" id="editorError"></p><button id="retry" hidden type="button">Atnaujinti duomenis ir išlaikyti juodraštį</button>
+  <div class="pair"><button type="button" id="remove">Ištrinti</button><button class="ink">Išsaugoti</button></div>
+ </form>
+</dialog>
+<dialog id="picker" aria-labelledby="pickTitle">
+<form method="dialog"><div class="pair"><h2 id="pickTitle">Pasirinkti datą</h2><button class="close" type="button" aria-label="Uždaryti">×</button></div>
+<label>Data<input id="date" type="date" min="1900-01-01" max="2199-12-31" required></label>
+<div class="pair"><button class="ink">Atverti</button></div></form></dialog>
+<div id="edition"><button data-color="giria" aria-label="Girios spalva">Giria</button><button data-color="gintaras" aria-label="Gintaro spalva">Gintaras</button></div>
+<dialog id="finder" aria-labelledby="findTitle">
+ <div class="pair"><h2 id="findTitle">Paieška visose knygose</h2><button class="close" type="button" aria-label="Uždaryti">×</button></div>
+ <input autofocus id="query" type="search" aria-label="Paieškos žodžiai arba data" placeholder="Įrašo tekstas arba data" autocomplete="off" maxlength="160">
+ <p id="matches" role="status"></p>
+ <div id="results"></div>
+ <button type="button" id="more" hidden>Rodyti daugiau</button>
+</dialog>
+<dialog id="install" aria-labelledby="installTitle">
+ <div class="pair"><h2 id="installTitle">Įdėkite į telefoną</h2><button class="close" type="button" aria-label="Uždaryti" data-close>×</button></div>
+ <img class="icon" src="icon-180.png" alt="">
+ <button type="button" class="ink" id="installnow">Įdiegti</button>
+ <ol>
+  <li>Atverkite šią nuorodą naršyklėje „Safari“.</li>
+  <li>Palieskite <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" role="img" aria-label="Bendrinti"><path d="M6 8H3v12h14V8h-3M10 14V2M6 5.500L10 1.500l4 4"/></svg> „Share“ (bendrinti). Jei jo nematote, pirmiausia palieskite „···“.</li>
+  <li>Pasirinkite „Add to Home Screen“ (įtraukti į pradžios ekraną) ir palieskite „Add“.</li>
+  <li>Toliau planuoklį atverkite paspaudę jo piktogramą.</li>
+ </ol>
+ <p class="small">Įrašai saugomi tik šiame telefone. Naršyklėje ir per piktogramą atvertas planuoklis įrašus saugo atskirai, todėl rašykite tik atvėrę piktogramą. Ištrynus piktogramą gali dingti ir įrašai, todėl kartais atsisiųskite kopiją.</p>
+ <button type="button" class="plain" data-close>Tęsti naršyklėje</button>
+</dialog>
+</body></html>

@@ -1,0 +1,20 @@
+/* Additions for the phone edition without an account. */
+:root{color-scheme:light;-webkit-text-size-adjust:100%}
+button,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input::-webkit-date-and-time-value{text-align:left}
+#install{width:min(460px,92vw)}
+#install .icon{display:block;width:72px;height:72px;margin:8px 0 16px;border-radius:16px}
+#install ol{padding-left:22px;line-height:1.5}
+#install li{margin:12px 0}
+#install svg{vertical-align:-5px}
+#install>p{line-height:1.5}
+#install .small{color:#554f4a;font-size:14px}
+#install .plain{min-height:44px;padding:0;text-decoration:underline}
+#installnow{display:none;min-height:48px;padding:0 20px;margin:12px 0}
+.oneclick #installnow{display:block}
+.oneclick #install ol{display:none}
+@media(max-width:720px){
+ form input:is([type=date],[type=time]){-webkit-appearance:none;appearance:none;min-height:44px}
+ footer button{min-height:44px}
+ #status{flex-basis:100%}
+}
